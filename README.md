@@ -2,7 +2,7 @@
 
 **English** · [日本語](README_ja.md)
 
-Play an electric guitar in your browser. Pluck the same note near the bridge and near the middle of the string, then listen for the change in tone. The keyboard and Demo Song share a real-time string synthesizer built with Web Audio.
+Play an electric guitar in your browser. Pluck the same note near the bridge and near the middle of the string, then listen for the change in tone. Keyboard mode runs the string model in real time. Showcase runs the same model ahead of playback in your browser.
 
 ## Play
 
@@ -22,7 +22,7 @@ Open [the instrument](http://localhost:8000/?lang=en) in a browser with AudioWor
 
 ## How it works
 
-The browser calculates string vibration, contact forces and pickup output during playback. The 3D view uses the resulting string displacements. The hand and pick animation follows the score.
+The browser calculates string vibration, contact forces and pickup output locally. Showcase briefly buffers both takes on first play. The amp stays responsive while you listen. The 3D view uses the resulting string displacements. The hand and pick animation follows the score.
 
 Read the [overview](web/en/index.html) and [numerical methods](web/en/theory.html) through the running site. See the [developer guide](docs/README.md) for the score format, tests and static hosting.
 

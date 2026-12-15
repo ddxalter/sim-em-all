@@ -19,7 +19,7 @@ import {
 } from './physics.js';
 
 const MAX_VOICES_PER_STRING = 3;
-const SNAPSHOT_EVERY = 1024; // samples
+export const SNAPSHOT_EVERY = 1024; // samples
 
 /** Aperture-weighted mode shape of mode beta at a pickup slot (weights sum to 1). */
 function apertureShape(T, x, b) {
@@ -715,9 +715,12 @@ function tableGrad(T, y, z) {
   return [lerp(T.Fy), lerp(T.Fz)];
 }
 
-class GuitarProcessor extends AudioWorkletProcessor {
-  constructor(options) {
-    super();
+// A worker owns one synth at a fixed rate. Worklets use their context's rate.
+let sampleRate;
+export class GuitarSynth {
+  constructor(options, port, rate) {
+    this.rateHz = sampleRate = rate;
+    this.port = port;
     const { stringSet, scaleIn, fitted, layout, tables, params } = options.processorOptions;
     this.set = prepareStringSet(stringSet, scaleIn, fitted);
     this.action = options.processorOptions.action ?? null; // string heights for the fret contact
@@ -1084,4 +1087,12 @@ class GuitarProcessor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('guitar-processor', GuitarProcessor);
+if (typeof registerProcessor === 'function') {
+  registerProcessor('guitar-processor', class extends AudioWorkletProcessor {
+    constructor(options) {
+      super();
+      this.synth = new GuitarSynth(options, this.port, globalThis.sampleRate);
+    }
+    process(inputs, outputs) { return this.synth.process(inputs, outputs); }
+  });
+}

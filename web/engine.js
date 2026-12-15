@@ -182,15 +182,20 @@ function prewarmContacts() {
   modesQueue = [];
   for (const [id, { kind, palm, s, fret, hand, note }] of want) {
     if (modesReady.has(id) || (solverBusy?.id === id && !solverBusy.stale)) continue;
-    const [x0, x1] = palmPatch(s);
-    const contacts = kind === 'lift' ? fingersOff(fret, hand) : [];
-    const fingers = contacts.map(({ x0, x1 }) => [x0, x1]); // where they hit the string
-    if (palm !== 'none') contacts.push({ x0, x1, c: palm === 'stop' ? stopPalmDamping() : params.muteDamping });
+    const {contacts,fingers}=contactPatch(kind,palm,s,fret,hand);
     modesQueue.push({ id, cfg: cfgs[kind][palm], kind, s, note, length: kind === 'lift' ? 0 : fret, fmax, opts, contacts, fingers });
   }
   nextModesJob();
 }
 
+
+export function contactPatch(kind,palm,s,fret,hand) {
+  const [x0, x1] = palmPatch(s);
+  const contacts = kind === 'lift' ? fingersOff(fret, hand) : [];
+  const fingers = contacts.map(({ x0, x1 }) => [x0, x1]); // where they hit the string
+  if (palm !== 'none') contacts.push({ x0, x1, c: palm === 'stop' ? stopPalmDamping() : params.muteDamping });
+  return {contacts,fingers};
+}
 
 let pickSeed = 0;
 let strokeHand = 1; // the lowest fret the hand held at the last stroke: where it lands at a note-off

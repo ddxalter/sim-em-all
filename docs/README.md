@@ -15,6 +15,8 @@ Use the [README](../README.md) server command. Run `node --test tests/*.mjs` wit
 | [physics.js](../web/physics.js) · [solver.js](../web/solver.js) | String modes, electrical load and background eigensolver |
 | [synth.js](../web/synth.js) | AudioWorklet, pick and fret contacts, modal integration and pickup output |
 | [showcase/audio.js](../web/showcase/audio.js) | Shared input trim, amp head, cabinet EQ and output protection |
+| [showcase/render.js](../web/showcase/render.js) · [displacement.js](../web/showcase/displacement.js) | Per-take synthesis and string motion at the mesh stations |
+| [showcase/buffer.js](../web/showcase/buffer.js) | Stereo sample clock, buffering and interpolation in an AudioWorklet |
 | [showcase/player.js](../web/showcase/player.js) | Stereo routing, transport and WebGL synchronization |
 
 ## Fretboard input
@@ -27,12 +29,13 @@ The 3D view maps pointer coordinates through the last rendered orthographic proj
 
 Load [instrument.json](../web/instrument.json) with configure(), pass the result as processorOptions, then call attach() before score(). The profile holds a playable example. Calibrate the loss, neck, action and gesture parameters for the target instrument and player.
 
-[Demo Song](../web/showcase/media/song.json) uses seconds and millimeters. Showcase runs both tracks through separate processors. Keyboard mode routes the left processor to both channels and pauses the right processor. Switching modes clears sounding voices while preserving the amp settings and song position.
+[Demo Song](../web/showcase/media/song.json) uses seconds and millimeters. Showcase uses a dedicated worker for each take. Keyboard mode uses a separate low-latency AudioWorklet. Both paths feed the same live amp and cabinet. Switching modes clears sounding voices while preserving the amp settings and song position.
 
 - Each stroke specifies time t, pick position x, down and palm flags, and frets ordered from string 6 to 1. A negative fret represents a muted string. Picks are ordered by contact and carry string, touch, push, slip, release and depth. The live engine schedules touch, derives rubbing time from push and simulates the release.
 - Pulls specify t, string, from and fret. Lifts signal a hand stop. The animation also uses per-string lift lists and palm intervals.
-- Events start at audio block boundaries. Pick delays within a stroke are measured in samples. The worker solves contact modes asynchronously. The worklet uses a previous solution or diagonal damping while waiting.
-- The 3D player reconstructs transverse displacement from modal snapshots at the mesh stations. Pausing freezes the solver. Seeking rebuilds the last 0.4 seconds of excitation, so earlier tails can differ. Slow playback interpolates fewer synthesized samples into each output block and lowers pitch.
+- Events start at audio block boundaries. Pick delays within a stroke are measured in samples. In keyboard mode a worker solves contact modes asynchronously. The worklet uses a previous solution or diagonal damping while waiting. Each Showcase worker solves and caches contacts on demand.
+- Showcase sends pickup samples and matching string displacements in chunks. The stereo worklet waits for both channels to have two seconds available or the rest of the song. If either side falls behind, the clock stops until both are ready. The 3D view follows that sample clock. Slower playback interpolates samples and lowers pitch.
+- The workers finish the short score even when paused and then terminate. Audio and motion stay in memory for seeking and looping until the page closes. This cache grows with song duration. No recordings or motion tables are downloaded.
 
 ## Review a change
 

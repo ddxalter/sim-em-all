@@ -46,6 +46,7 @@ export default {
   "play": "Play",
   "pause": "Pause",
   "loop": "Loop",
+  "buffering": "Buffering…",
   "seek": "Playback position",
   "cues": "Jump to a phrase",
   "chug": "Chug",
@@ -96,9 +97,9 @@ export default {
   "howChords": "Single plays one note. Power chords work on any string. Near the edge of the neck the other notes move to available strings. Choose a barre shape and set the base fret by number or on the neck. Open chords have dedicated buttons. The fretting hand mutes strings marked ×.",
   "howAlt": "Alt-click an unmuted string on the fretboard to change pitch with the fretting hand alone.",
   "howKeys": "Space plays a downstroke, U an upstroke and J alternates. Press 1–6 from low to high. Hold Shift or toggle M for palm muting. L changes the attack of palm-muted strokes. Press S D F G to hammer on and release to pull off. X stops the strings. Esc cuts the sound.",
-  "howSong": "Demo Song synthesizes the strings and pickup output in real time. Each channel plays a different take. With both enabled, the animation follows the left take.",
+  "howSong": "Your browser computes the strings and pickup output ahead of playback. Each channel plays a different take. With both enabled, the animation follows the left take.",
   "howView": "Choose Chug and watch the picking hand mute the strings near the bridge. Choose Pull-off to see the fretting hand release a string. Green marks a pull-off and orange marks pick contact.",
   "howMotion": "The hands and pick follow the score. Strings hides the hands and magnifies vibration sixfold. Slow playback also lowers the pitch.",
   "howAmp": "AMP HEAD shapes distortion and brightness. CABINET adds speaker coloration. Turn both off for direct pickup output. Drag knobs vertically or double-click to reset.",
-  "howPlay": "Press Space to play or pause. Drag the timeline to seek. Only recent notes are reconstructed after a seek, so tails may differ. Drag to rotate and use + and − to zoom. The piece opens with a short rest."
+  "howPlay": "Press Space to play or pause. Drag the timeline to seek. The first play or a seek beyond the buffer may take a moment. Drag to rotate and use + and − to zoom. The piece opens with a short rest."
 };

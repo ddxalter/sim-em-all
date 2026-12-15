@@ -16,26 +16,6 @@ window.GuitarMotion = (() => {
   };
   const profile=s=>s.palm?profiles.mute:s.picks.length===1?profiles.single:profiles.chord;
 
-  // Evaluate the live modal displacement fields at the mesh stations (metres → mm).
-  function sample(song,values,strings) {
-    values.fill(0);
-    for (const {s,L,beta,qh,qv} of strings) {
-      const base=64*(6-s);
-      for (const [j,mm] of song.stations.entries()) {
-        const x=mm*.001;
-        if (x>=L) break;
-        let h=0,v=0;
-        for (let i=0;i<beta.length;i++) {
-          const shape=Math.sin(beta[i]*x);
-          h+=shape*qh[i];
-          v+=shape*qv[i];
-        }
-        values[base+j]=1000*h;
-        values[base+32+j]=1000*v;
-      }
-    }
-  }
-
   // Keep exact touch and slip times. Between them use a short traversal
   // along the edge, then let the moving tip clear the other strings.
   function waypoints(track) {
@@ -158,5 +138,5 @@ window.GuitarMotion = (() => {
     }
     return {frame,changes};
   }
-  return {lane,fretX,sample,prepare,waypoints,profiles};
+  return {lane,fretX,prepare,waypoints,profiles};
 })();

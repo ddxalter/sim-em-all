@@ -49,7 +49,7 @@
       <h2><span class="num">03</span>Palm contact couples modes</h2>
       <p>The palm resists the combined velocity of the modes over a contact patch. This feeds forces back into other modes. Coupling depends on the average product of two mode shapes over the patch.</p>
       <code>Wᵢⱼ = ∫ₐᵇ sin(βᵢx) sin(βⱼx) dx / (b − a)</code>
-      <p>A worker computes eigenvalues and eigenvectors of the coupled system. Until they arrive, the processor uses a previous solution or independent modal damping. It carries displacement and velocity across contact changes.</p>
+      <p>A worker computes eigenvalues and eigenvectors of the coupled system. Keyboard mode uses a previous solution or independent modal damping while waiting. Showcase solves each contact before synthesizing the corresponding audio. It carries displacement and velocity across contact changes.</p>
     </section>
     <section id="part-4">
       <h2><span class="num">04</span>From motion to audio and 3D</h2>

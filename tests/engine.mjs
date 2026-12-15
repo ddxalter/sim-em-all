@@ -16,9 +16,10 @@ await import('../web/synth.js');
 
 function instrument(rate) {
   globalThis.sampleRate=rate;
-  const proc=new Processor({processorOptions:options});
+  const wrapper=new Processor({processorOptions:options});
+  const proc=wrapper.synth;
   const messages=[];
-  proc.receive=m=>messages.push(m);
+  wrapper.receive=m=>messages.push(m);
   const send=m=>proc.onMessage(m);
   guitar.attach({sampleRate:rate},{port:{postMessage:send}},()=>{},false);
   const block=new Float32Array(128);
@@ -27,7 +28,7 @@ function instrument(rate) {
     let peak=0;
     for(let i=0;i<n;i++) {
       block.fill(0);
-      proc.process([],outputs);
+      wrapper.process([],outputs);
       for(const x of block) peak=Math.max(peak,Math.abs(x));
     }
     assert.ok(Number.isFinite(peak));

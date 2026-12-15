@@ -1,3 +1,4 @@
+import {sample} from './displacement.js';
 import {language,localizePage,t as label} from '../i18n.js';
 import {hitTest,crossedStrings} from '../picking.js';
 import {keyboard} from '../studio.js';
@@ -39,10 +40,11 @@ import {createRig} from './audio.js';
 
   function transport(song, draw, onNote) {
     const {duration} = song;
-    let ctx, rig, ready, tracks, nodes, paths, revision=0;
-    let vibrating=false;
-    let anchor=0, rate=1, loop=false, take='both', voice=false, resume=false, runId=0;
-    const frames = [new Float32Array(384),new Float32Array(384)];
+    let ctx, rig, ready, profile, keysNode, buffer, paths, revision=0;
+    let vibrating=false, waiting=false, runId=0, resume=false;
+    let anchor=0, rate=1, loop=false, take='both', voice=false;
+    const frames=[new Float32Array(384),new Float32Array(384)];
+    const cache=[[],[]];
     const params = {amp:true, cab:true};
     const configure = changes => {
       Object.assign(params, changes);
@@ -53,86 +55,125 @@ import {createRig} from './audio.js';
     function sync() {
       button.title = label(voice?'pause':'play');
       button.setAttribute('aria-label', button.title);
+      button.setAttribute('aria-busy',String(voice && waiting));
       button.querySelector('use').setAttribute('href', voice ? '#pause' : '#play');
       draw();
     }
     function route() {
       if (!paths) return;
       for (const {side,channel,gain} of paths) {
-        const mono = live() ? side===0 : take === (side ? 'R' : 'L');
-        gain.gain.setTargetAtTime(mono || (!live() && take === 'both' && channel === side) ? 1 : 0,ctx.currentTime,.005);
+        const mono = take === (side ? 'R' : 'L');
+        gain.gain.setTargetAtTime(mono || (take==='both' && channel===side) ? 1 : 0,ctx.currentTime,.005);
       }
     }
-    function received(side,m) {
-      if (live()) {
-        if (!side && m.type==='snapshot' && m.runId===undefined) {
-          if (!m.voices && !vibrating) return;
-          vibrating=m.voices>0;
-          GuitarMotion.sample(song,frames[0],m.strings);
-          draw();
-        }
-        return;
-      }
-      if (!voice || m.runId !== runId) return;
-      if (m.type === 'snapshot') {
-        if (!side) anchor = Math.min(duration,m.t);
-        GuitarMotion.sample(song,frames[side],m.strings);
-      } else if (!side && m.type === 'end') {
-        anchor=duration;
-        voice=resume=false;
-        frames.forEach(a=>a.fill(0));
-        sync();
-      }
+    function keyboardNode() {
+      if(keysNode) return;
+      const processorOptions=guitar.configure(profile);
+      keysNode=new AudioWorkletNode(ctx,'guitar-processor',{
+        numberOfInputs:0,outputChannelCount:[1],processorOptions
+      });
+      keysNode.connect(rig.input);
+      keysNode.port.onmessage=({data:m})=>{
+        if(!live() || m.type!=='snapshot' || (!m.voices && !vibrating)) return;
+        vibrating=m.voices>0;
+        sample(song,frames[0],m.strings);
+        draw();
+      };
+      keysNode.onprocessorerror=()=>report(label('processorError'));
+      guitar.attach(ctx,keysNode,onNote);
     }
-    async function initialize() {
-      const [profile] = await Promise.all([
-        fetch(new URL('../instrument.json',import.meta.url)).then(r=>r.json()),
-        ctx.audioWorklet.addModule(new URL('../synth.js',import.meta.url))
-      ]);
-      const processorOptions = guitar.configure(profile);
-      rig = createRig(ctx);
-      rig.set(params);
-      const merger = ctx.createChannelMerger(2);
+    function prepare() {
+      if(buffer) return;
+      const length=Math.round(duration*ctx.sampleRate);
+      const lead=Math.round(2*ctx.sampleRate);
+      buffer=new AudioWorkletNode(ctx,'score-buffer',{
+        numberOfInputs:0,outputChannelCount:[2],processorOptions:{length,lead}
+      });
+      const split=ctx.createChannelSplitter(2), merger=ctx.createChannelMerger(2);
+      buffer.connect(split);
       merger.connect(rig.input);
       paths=[];
-      nodes = [0,1].map(side=>{
-        const n = new AudioWorkletNode(ctx,'guitar-processor',{
-          numberOfInputs:0,outputChannelCount:[1],processorOptions
-        });
-        n.port.onmessage = ({data})=>received(side,data);
-        n.onprocessorerror = ()=>{ stop(); report(label('processorError')); };
-        for (const channel of [0,1]) {
+      const workers=[];
+      function fail() {
+        workers.forEach(w=>w.terminate());
+        buffer?.disconnect();
+        merger.disconnect();
+        buffer=paths=null;
+        resume=false;
+        cache.forEach(row=>row.length=0);
+        stop();
+        report(label('processorError'));
+      }
+      buffer.onprocessorerror=fail;
+      buffer.port.onmessage=({data:m})=>{
+        if(!voice || m.runId!==runId) return;
+        if(waiting!==m.waiting) {
+          waiting=m.waiting;
+          button.setAttribute('aria-busy',String(waiting));
+        }
+        anchor=m.cursor/ctx.sampleRate;
+        if(m.type==='end') {
+          anchor=duration;
+          voice=resume=false;
+          frames.forEach(a=>a.fill(0));
+          sync();
+        } else {
+          readFrames(m.cursor);
+          draw();
+        }
+      };
+      for(const side of [0,1]) {
+        for(const channel of [0,1]) {
           const gain=ctx.createGain();
           gain.gain.value=0;
-          n.connect(gain).connect(merger,0,channel);
+          split.connect(gain,side).connect(merger,0,channel);
           paths.push({side,channel,gain});
         }
-        return n;
-      });
+        const worker=new Worker(new URL('./render.js',import.meta.url),{type:'module'});
+        workers.push(worker);
+        worker.onerror=fail;
+        worker.onmessage=({data:{start,pcm,frames:batch,stride,done}})=>{
+          cache[side].push(...batch);
+          frameStride=stride;
+          buffer.port.postMessage({side,start,pcm},[pcm.buffer]);
+          if(done) worker.terminate();
+        };
+        worker.postMessage({profile,song,side,rate:ctx.sampleRate});
+      }
       route();
-      // Both takes share the contact cache. Keyboard gestures only drive the left processor.
-      guitar.attach(ctx,{port:{postMessage(m) {
-        if (['modes','modes-drop','muted','cancel','params'].includes(m.type)) broadcast(m);
-        else nodes[0].port.postMessage(m);
-      }}},onNote);
-      resetProcessors();
-      tracks = [0,1].map(side=>guitar.score(song,side,true));
     }
-    function broadcast(m) { nodes?.forEach(n=>n.port.postMessage(m)); }
-    function resetProcessors() {
-      vibrating=false;
-      guitar.cancel();
-      nodes?.forEach((n,side)=>n.port.postMessage({type:'transport',rate:1,paused:!live() || !!side,loop:false}));
-      frames.forEach(a=>a.fill(0));
-      route();
+    let frameStride=1;
+    function readFrames(cursor) {
+      const index=Math.floor(cursor/frameStride)-1;
+      frames.forEach((frame,side)=>{
+        const values=cache[side][index];
+        if(values) frame.set(values);
+        else frame.fill(0);
+      });
+    }
+    async function initialize() {
+      [profile]=await Promise.all([
+        fetch(new URL('../instrument.json',import.meta.url)).then(r=>r.json()),
+        ctx.audioWorklet.addModule(new URL('../synth.js',import.meta.url)),
+        ctx.audioWorklet.addModule(new URL('./buffer.js',import.meta.url))
+      ]);
+      rig=createRig(ctx);
+      rig.set(params);
     }
     function changeMode() {
       revision++;
-      voice=resume=scrubbing=false;
-      resetProcessors();
-      sync();
+      scrubbing=vibrating=false;
+      stop();
+      if(keysNode) {
+        guitar.cancel();
+        keysNode.port.postMessage({type:'transport',rate:1,paused:!live(),loop:false});
+      }
+      frames.forEach(a=>a.fill(0));
+      if(!live() && buffer) readFrames(anchor*ctx.sampleRate);
     }
-    function update() { broadcast({type:'transport',rate,loop,paused:!voice}); }
+    function update(start) {
+      buffer?.port.postMessage({runId:++runId,rate,loop,paused:!voice,start});
+    }
     function stop() {
       voice=false;
       update();
@@ -140,17 +181,11 @@ import {createRig} from './audio.js';
     }
     function start() {
       if (live()) return;
-      if (anchor >= duration) anchor=0;
-      if (resume) {
-        voice=true;
-        update();
-      } else {
-        runId++;
-        voice=resume=true;
-        nodes.forEach((n,side)=>n.port.postMessage({
-          type:'play',song:tracks[side],start:anchor,rate,loop,runId
-        }));
-      }
+      if (anchor >= duration) {anchor=0;resume=false;}
+      prepare();
+      voice=waiting=true;
+      update(resume?undefined:Math.round(anchor*ctx.sampleRate));
+      resume=true;
       sync();
     }
     async function connect() {
@@ -159,6 +194,7 @@ import {createRig} from './audio.js';
         const running=ctx.resume();
         ready ??= initialize().catch(e=>{ready=null;throw e;});
         await Promise.all([ready,running]);
+        if(live()) keyboardNode();
         return true;
       } catch(e) {
         report(label('audioError'));
@@ -174,9 +210,9 @@ import {createRig} from './audio.js';
       button.disabled=false;
     }
     function seek(seconds) {
-      anchor=clamp(seconds,0,duration);
       resume=false;
-      frames.forEach(a=>a.fill(0));
+      anchor=clamp(seconds,0,duration);
+      if(buffer) readFrames(anchor*ctx.sampleRate);
       if (voice && anchor<duration) start();
       else stop();
     }
@@ -211,7 +247,7 @@ import {createRig} from './audio.js';
       e.preventDefault();
       toggle();
     });
-    return {connect,changeMode,started:()=>!!ready,position, seek, configure, frames, playing:() => !!voice, take:() => take};
+    return {connect,changeMode,started:()=>!!ready,position, seek, configure, frames, buffering:()=>voice && waiting, playing:() => !!voice, take:() => take};
   }
 
   function controls(audio) {
@@ -449,14 +485,14 @@ import {createRig} from './audio.js';
       $('seek').value = t;
       const bar = Math.min(10, Math.floor(t * song.bpm / 240) + 1);
       $('bar').firstChild.nodeValue = String(bar).padStart(2,'0') + ' ';
-      $('action').textContent = label(t>=song.duration?'finished':state.technique);
+      $('action').textContent = label(audio.buffering()?'buffering':t>=song.duration?'finished':state.technique);
       $('direction').textContent = t < song.duration && state.dir ? (state.dir < 0 ? '↓' : '↑') : '';
       const active = cues.findLast(b => t >= cueTime(b));
       for (const b of cues) {
         if (b === active) b.setAttribute('aria-current', 'true');
         else b.removeAttribute('aria-current');
       }
-      if (audio.playing()) schedule();
+
     }
     function resize() {
       const factor = Math.min(2,devicePixelRatio,2400/Math.max(1,canvas.clientWidth));
