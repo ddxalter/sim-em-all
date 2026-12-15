@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c0f12">
+  <meta name="description" content="リアルタイム版では、弦の揺れを複数の振動パターンに分け、音声のサンプルごとにそれぞれの振幅を更新します。">
+  <title>理論と数値解法 — SIM 'EM ALL 技術レポート</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23101418'/%3E%3Cpath stroke='%23ff783f' stroke-width='2.8' d='M5 31l7-22m-2 22 7-22m-2 22 7-22m-2 22 7-22m-2 22 7-22m-2 22 7-22'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/report.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../?lang=ja"><span class="mark" aria-hidden="true"></span>SIM 'EM ALL</a>
+      <nav class="nav-links" aria-label="レポート章構成">
+        <a href="index.html">01 概要</a>
+        <a href="theory.html" aria-current="page">02 理論と数値解法</a>
+      </nav>
+      <div class="topbar-tools">
+        <a class="demo-pill" href="../?mode=showcase&amp;lang=ja"><span class="dot" aria-hidden="true"></span>3D デモ</a>
+        <div class="lang-switch" aria-label="言語切替">
+          <a href="../en/theory.html" data-lang-link="../en/theory.html">EN</a>
+          <span class="active">日本語</span>
+        </div>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false">☾ ダーク</button>
+      </div>
+    </div>
+  </header>
+
+  <header class="masthead">
+    <div class="eyebrow">SIM ’EM ALL / 02</div>
+    <h1>弦の振動を一音ずつ計算する</h1>
+    <p class="lead">リアルタイム版では、弦の揺れを複数の振動パターンに分け、音声のサンプルごとにそれぞれの振幅を更新します。</p>
+  </header>
+  <main>
+    <section id="part-1">
+      <h2><span class="num">01</span>弦の硬さと音の高さ</h2>
+      <p>弦の両端を固定し、振動する長さを L とします。弦が n 個の区間に分かれて揺れるパターンを第 n モードと呼びます。張力 T、線密度 μ、曲げ剛性 EI から、基本となる角周波数 ω を求めます。</p>
+      <code>βₙ = nπ/L　　ωₙ² = (Tβₙ² + EIβₙ⁴) / μ</code>
+      <p>曲げ剛性の影響は高い部分音ほど強くなります。弦の仕様だけでは楽器に張った状態での減衰は決まりません。個々の楽器に合わせるには、各部分音の振幅の時間変化から損失を推定します。</p>
+    </section>
+    <section id="part-2">
+      <h2><span class="num">02</span>ピックとフレットの接触</h2>
+      <p>弦の振動は指板に沿う方向と垂直な方向に分けます。ピックが弦を擦って押し込む間、ピックの動きと弦の応答を使って接触力を更新します。弦のどこを押すかで各モードに伝わる力が変わります。</p>
+      <p>フレットは弦を押し返すことはできますが、引き寄せることはできません。次の時刻で弦がフレットにめり込むかを予測し、接触するフレットの反力が負にならないように解きます。</p>
+    </section>
+    <section id="part-3">
+      <h2><span class="num">03</span>掌を置くと振動がどう変わるか</h2>
+      <p>掌が触れる範囲では、複数のモードの速度を足したものに応じて抵抗が生じます。これが別のモードにも力を返します。接触範囲で二つの振動パターンの積を平均した値が、モード間の結びつきを決めます。</p>
+      <code>Wᵢⱼ = ∫ₐᵇ sin(βᵢx) sin(βⱼx) dx / (b − a)</code>
+      <p>別スレッドで結合系の固有値と固有ベクトルを求めます。解が届くまでは直近の解、またはモードごとに独立した減衰の近似を使います。接触の切り替えでは弦の変位と速度を引き継ぎます。</p>
+    </section>
+    <section id="part-4">
+      <h2><span class="num">04</span>音声と3D表示を結ぶ</h2>
+      <p>固有値 λ の振動成分は、外力がないとき、サンプルレート F で次のように進みます。複素数の実部が減衰を、虚部が振動の速さを決めます。</p>
+      <code>z[k+1] = exp(λ/F) z[k]</code>
+      <p>磁気ピックアップ付近の変位から磁束の勾配を表で補間し、速度と組み合わせて起電力を求めます。コイルと負荷の回路を通した後、アンプの歪みとキャビネットの周波数特性を適用します。</p>
+      <p>3D表示では同じ振動成分を弦の各点で足し合わせます。手とピックは演奏イベントに合わせたアニメーションです。<a href="../physics.js">物理モデル</a>と<a href="../synth.js">音声処理</a>で計算を確認できます。</p>
+    </section>
+    <p><a href="index.html">概要へ →</a>　<a href="../?lang=ja">演奏する</a>　<a href="../?mode=showcase&amp;lang=ja">3D</a></p>
+    <p><small>2026-12-15 JST · Codex (GPT-6) · Design by Gemini 4 Neon (High)</small></p>
+  </main>
+  <script type="module" src="../assets/report.js"></script>
+</body>
+</html>

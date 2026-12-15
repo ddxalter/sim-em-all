@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c0f12">
+  <meta name="description" content="The live instrument splits each string into vibration patterns and updates them once per audio sample.">
+  <title>Theory &amp; Numerical Methods — SIM 'EM ALL Technical Report</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23101418'/%3E%3Cpath stroke='%23ff783f' stroke-width='2.8' d='M5 31l7-22m-2 22 7-22m-2 22 7-22m-2 22 7-22m-2 22 7-22m-2 22 7-22'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/report.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../?lang=en"><span class="mark" aria-hidden="true"></span>SIM 'EM ALL</a>
+      <nav class="nav-links" aria-label="Report sections">
+        <a href="index.html">01 Overview</a>
+        <a href="theory.html" aria-current="page">02 Theory &amp; Numerics</a>
+      </nav>
+      <div class="topbar-tools">
+        <a class="demo-pill" href="../?mode=showcase&amp;lang=en"><span class="dot" aria-hidden="true"></span>3D Demo</a>
+        <div class="lang-switch" aria-label="Language">
+          <span class="active">EN</span>
+          <a href="../ja/theory.html" data-lang-link="../ja/theory.html">日本語</a>
+        </div>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false">☾ Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <header class="masthead">
+    <div class="eyebrow">SIM ’EM ALL / 02</div>
+    <h1>From a vibrating string to samples</h1>
+    <p class="lead">The live instrument splits each string into vibration patterns and updates them once per audio sample.</p>
+  </header>
+  <main>
+    <section id="part-1">
+      <h2><span class="num">01</span>String stiffness and pitch</h2>
+      <p>For a string of vibrating length L with fixed ends, mode n divides the string into n vibrating sections. Tension T, linear density μ and bending stiffness EI determine the baseline angular frequencies.</p>
+      <code>βₙ = nπ/L　　ωₙ² = (Tβₙ² + EIβₙ⁴) / μ</code>
+      <p>Stiffness matters more for higher partials. String specifications alone do not determine the decay of a mounted string. Estimate losses from the amplitude envelopes of individual partials on the target instrument.</p>
+    </section>
+    <section id="part-2">
+      <h2><span class="num">02</span>Pick and fret contact</h2>
+      <p>The solver tracks motion parallel and perpendicular to the fretboard. As the pick scrapes and pushes the string, its motion and the response of the string determine the force at each sample. Contact position affects how strongly each mode is excited.</p>
+      <p>Frets can push a string away but cannot pull it back. The solver predicts penetration at the next sample and solves for nonnegative reaction forces at active frets.</p>
+    </section>
+    <section id="part-3">
+      <h2><span class="num">03</span>Palm contact couples modes</h2>
+      <p>The palm resists the combined velocity of the modes over a contact patch. This feeds forces back into other modes. Coupling depends on the average product of two mode shapes over the patch.</p>
+      <code>Wᵢⱼ = ∫ₐᵇ sin(βᵢx) sin(βⱼx) dx / (b − a)</code>
+      <p>A worker computes eigenvalues and eigenvectors of the coupled system. Until they arrive, the processor uses a previous solution or independent modal damping. It carries displacement and velocity across contact changes.</p>
+    </section>
+    <section id="part-4">
+      <h2><span class="num">04</span>From motion to audio and 3D</h2>
+      <p>A component with eigenvalue λ evolves at sample rate F as follows in the absence of external forces. The real part of λ controls decay and the imaginary part controls oscillation.</p>
+      <code>z[k+1] = exp(λ/F) z[k]</code>
+      <p>The pickup model interpolates magnetic flux gradients at the displaced string and combines them with velocity to obtain a voltage. The signal passes through a coil and load model, amplifier distortion and cabinet EQ.</p>
+      <p>The 3D view sums the same modal displacements at points along each string. Hand and pick animation follows the score. See the <a href="../physics.js">physics model</a> and <a href="../synth.js">audio processor</a>.</p>
+    </section>
+    <p><a href="index.html">Overview →</a>　<a href="../?lang=en">Play</a>　<a href="../?mode=showcase&amp;lang=en">3D</a></p>
+    <p><small>2026-12-15 JST · Codex (GPT-6) · Design by Gemini 4 Neon (High)</small></p>
+  </main>
+  <script type="module" src="../assets/report.js"></script>
+</body>
+</html>

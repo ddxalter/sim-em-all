@@ -1,0 +1,100 @@
+/* SIM ’EM ALL · 2026-12-15 JST · Codex (GPT-6) */
+body[data-mode=keyboard] .playback,body[data-mode=showcase] .live{display:none}
+#modes{display:flex;gap:3px;padding:4px;border-radius:10px;border:1px solid var(--line);background:#161a1f}
+#modes button{font-weight:650;font-size:13px;padding:7px 16px;border-radius:7px;color:#bcc5ce}
+#modes [aria-pressed=true]{background:var(--fire);color:#16191c}
+nav a{text-decoration:none;white-space:nowrap}
+nav{gap:clamp(10px,1.6vw,24px)}
+body[data-mode=keyboard] #stage{height:clamp(278px,min(43svh,34vw),540px)}
+#keyboard{border-top:1px solid var(--line);padding:12px clamp(12px,1.6vw,26px) 10px}
+#gestures,#gestures label{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#gestures button{border:1px solid #3b434c;background:#242b32;border-radius:7px;font-size:12px;padding:6px 11px;font-weight:600}
+#gestures button:hover{border-color:var(--fire)}
+#gestures #strike,#gestures [aria-pressed=true]{background:var(--fire);border-color:var(--fire);color:#15191d}
+#gestures label{margin-left:auto;font-size:12px}
+#pick{width:clamp(85px,10vw,165px);accent-color:var(--fire)}
+#help{font-size:12px;color:#b3bec8;margin-top:8px}
+#mute{color:var(--fire)}
+.scroll{overflow:auto}
+#neck{display:grid;grid-template-columns:44px repeat(23,1fr);min-width:790px;text-align:center;user-select:none}
+#neck button{border-radius:0;padding:0;height:clamp(22px,3.4svh,31px);font:600 12px monospace}
+#neck .wire{position:relative;background:linear-gradient(110deg,#2c2622,#231e1b);border:0;border-right:3px ridge #969591}
+.wire.open{background:#191c1e!important;border-right:5px solid #d8cdb3!important}
+.wire:before,.wire:after{content:"";position:absolute;inset:50% 0 auto;transform:translateY(-50%);height:var(--gauge);background:linear-gradient(#fff,#aaa8a6 55%,#555);box-shadow:0 3px 3px #0009}
+.wire:after{display:none;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:var(--fire)}
+.wire.dot:after{display:block;background:#efe3c844;width:13px;height:13px}
+.wire:hover:after,.wire.lit:after{display:block;background:var(--fire);box-shadow:0 0 17px #ff753eaa}
+.wire:focus-visible{z-index:1}
+#neck span{font:13px/24px monospace;color:#adb2b7}
+.wire.held:after{display:block;width:16px;height:16px;background:#161616;border:2px solid var(--fire)}
+.wire.lit:after{background:var(--fire)}
+#neck button:not(.wire){position:sticky;left:0;z-index:2}
+
+#neck button:not(.wire){background:#20262d;border:1px solid #3b434c}
+#neck button:hover:not(.wire){color:var(--fire)}
+@media(max-width:1000px){
+  header{gap:12px}
+  #about span{display:none}
+  #modes button{padding-inline:10px}
+  #gestures label{margin-left:0}
+}
+@media(max-width:760px){
+  header{height:auto;flex-wrap:wrap;padding:12px 0;gap:8px}
+  nav{gap:10px;font-size:12px}
+  #modes{order:3;width:100%}
+  #modes button{flex:1}
+  #gestures{gap:5px}
+  #gestures button{font-size:11px;padding:6px 8px}
+  #neck button{height:30px}
+  #help{line-height:1.7}
+  body[data-mode=keyboard] #stage{height:clamp(255px,60vw,325px)}
+}
+@media(max-width:420px){
+  h1{font-size:17px}
+  nav{gap:7px;font-size:11px}
+  #about{width:22px}
+}
+body[data-mode=keyboard] .views button{width:auto;min-width:44px;padding-inline:10px}
+@media(max-width:650px){
+  body[data-mode=keyboard] .views button{min-width:30px;padding-inline:6px;font-size:11px}
+}
+@media(max-width:360px){
+  body[data-mode=keyboard] .views button{min-width:25px;padding-inline:4px;font-size:10px}
+}
+@media(min-width:881px) and (max-height:900px){
+  body[data-mode=keyboard] #stage{height:clamp(245px,calc(73svh - 280px),375px)}
+  body[data-mode=keyboard] header{height:60px}
+  body[data-mode=keyboard] .rack{margin-top:12px;padding-block:12px}
+}
+#chords,.group,#barres label{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+#chords{margin-top:9px;gap:7px 18px;border-top:1px solid var(--line);padding-top:8px}
+.group span{font-size:12px;color:var(--quiet);margin-right:4px}
+.group button,#base{background:#232a31;border:1px solid #39424b;font:600 12px/1 var(--mono);min-width:32px;height:27px;border-radius:6px;padding:0 8px}
+.group button:hover{border-color:var(--fire)}
+.group [aria-pressed=true],.group [aria-pressed=true]:hover{background:#f6f3ed;color:#171b20}
+#base{width:52px;padding:0 4px;color:var(--ink)}
+#barres label{margin-left:6px}
+#neck .muted{color:#939da5}
+#neck button.muted{font-size:11px}
+#openChords button{min-width:30px;padding-inline:6px}
+@media(max-width:650px){
+  #chords{gap:7px}
+  .group{gap:4px}
+  .group button{padding:0 5px;font-size:11px}
+  #barres label{margin-left:0}
+  #barres label span{font-size:0}
+  #barres label span:after{content:"F";font-size:11px}
+}
+#targetNote{position:absolute;pointer-events:none;transform:translate(-50%,-135%);border:1px solid #ff793e80;color:#ffac82;background:#101419ed;border-radius:6px;padding:4px 8px;white-space:nowrap;font:600 11px var(--mono)}
+html[lang=en] .views button{min-width:fit-content;padding-inline:8px}
+@media(max-width:650px){
+  html[lang=en] .views button{font-size:11px;padding-inline:4px}
+  html[lang=en] .song h2{font-size:15px}
+  html[lang=en] #cues button{font-size:10px}
+}
+@media(max-width:390px){
+  html[lang=en] nav{gap:6px}
+}
+@media(max-width:345px){
+  html[lang=en] .views{top:52px}
+}

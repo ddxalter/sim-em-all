@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c0f12">
+  <meta name="description" content="同じ弦の同じフレットでも、どこを弾くかで音色が変わります。キーボードとデモ演奏で、その違いを聴いてみましょう。">
+  <title>概要 — SIM 'EM ALL 技術レポート</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23101418'/%3E%3Cpath stroke='%23ff783f' stroke-width='2.8' d='M5 31l7-22m-2 22 7-22m-2 22 7-22m-2 22 7-22m-2 22 7-22m-2 22 7-22'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/report.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../?lang=ja"><span class="mark" aria-hidden="true"></span>SIM 'EM ALL</a>
+      <nav class="nav-links" aria-label="レポート章構成">
+        <a href="index.html" aria-current="page">01 概要</a>
+        <a href="theory.html">02 理論と数値解法</a>
+      </nav>
+      <div class="topbar-tools">
+        <a class="demo-pill" href="../?mode=showcase&amp;lang=ja"><span class="dot" aria-hidden="true"></span>3D デモ</a>
+        <div class="lang-switch" aria-label="言語切替">
+          <a href="../en/index.html" data-lang-link="../en/index.html">EN</a>
+          <span class="active">日本語</span>
+        </div>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false">☾ ダーク</button>
+      </div>
+    </div>
+  </header>
+
+  <header class="masthead">
+    <div class="eyebrow">SIM ’EM ALL / 01</div>
+    <h1>同じ音を、違う場所で弾く</h1>
+    <p class="lead">同じ弦の同じフレットでも、どこを弾くかで音色が変わります。キーボードとデモ演奏で、その違いを聴いてみましょう。</p>
+  </header>
+  <main>
+    <section id="part-1">
+      <h2><span class="num">01</span>まずは開放弦を鳴らす</h2>
+      <p><a href="../?lang=ja">演奏画面</a>で数字の 1 を押します。最初のコードでは一番低い弦をどこも押さえずに弾いた音です。歪みを弱くし、「弾く位置」をブリッジ側から中央に移して、もう一度 1 を押してください。</p>
+      <p>弦は全体で大きく揺れながら、半分や三分の一の長さに分かれて細かくも揺れます。弦の中央が動かない揺れ方は、そこを弾いてもほとんど励起されません。これが音色の違いの一因です。</p>
+    </section>
+    <section id="part-2">
+      <h2><span class="num">02</span>余韻と歪みを聴き分ける</h2>
+      <p>「ミュート · M」をオンにして同じキーを短い間隔で何度か押します。ギターの弦に手を添えたときのように、余韻が短くなります。次に歪みを上げると、波形の山が丸く押しつぶされ、新しい倍音が加わります。</p>
+      <p>演奏画面の「弦」を選ぶと、振動を拡大して見られます。速い振動は画面上でゆっくり見えることがあります。</p>
+    </section>
+    <section id="part-3">
+      <h2><span class="num">03</span>同じアンプで曲を聴く</h2>
+      <p>「Showcase」に切り替え、再生ボタンを押すとオリジナル曲が始まります。アンプのつまみを動かしてからキーボード演奏に戻ると、同じ設定で弾けます。</p>
+      <p><a href="../?mode=showcase&amp;lang=ja">3Dデモ</a>は同じ音源とアンプで左右のテイクを合成します。弦の描画には音を作るときの振動状態を使い、手とピックのアニメーションは演奏データに合わせて動かします。低速再生では音程も下がります。</p>
+    </section>
+    <p><a href="theory.html">数値解法へ →</a>　<a href="../?lang=ja">演奏する</a>　<a href="../?mode=showcase&amp;lang=ja">3D</a></p>
+    <p><small>2026-12-15 JST · Codex (GPT-6) · Design by Gemini 4 Neon (High)</small></p>
+  </main>
+  <script type="module" src="../assets/report.js"></script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c0f12">
+  <meta name="description" data-i18n-content="description" content="SIM ’EM ALL">
+  <title data-i18n="title">SIM ’EM ALL</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23101418'/%3E%3Cpath stroke='%23ff783f' stroke-width='2.8' d='M5 31l7-22m-2 22 7-22m-2 22 7-22m-2 22 7-22m-2 22 7-22m-2 22 7-22'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="showcase/style.css">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body data-mode="keyboard">
+  <noscript>JavaScript is required. / JavaScript を有効にしてください。</noscript>
+  <script>if(new URLSearchParams(location.search).get('mode')==='showcase')document.body.dataset.mode='showcase';</script>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M5 4v6h6M5 10a8 8 0 1 1 .2 5"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M5 5v14m14-14L9 12l10 7Z" fill="currentColor"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6.5 4 20 12 6.5 20Z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+    <symbol id="repeat" viewBox="0 0 24 24"><path d="M3 11V9a3 3 0 0 1 3-3h14m-3-3 3 3-3 3m4 4v2a3 3 0 0 1-3 3H4m3-3-3 3 3 3"/></symbol>
+    <symbol id="power" viewBox="0 0 24 24"><path d="M12 2v9M7 5a9 9 0 1 0 10 0"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+  <header>
+    <h1><span class="mark"></span>SIM 'EM ALL</h1>
+    <div id="modes" role="group" data-i18n-aria-label="modes">
+      <button id="manual" aria-pressed="true" data-i18n="keyboard"></button>
+      <button id="demo" aria-pressed="false">Showcase</button>
+    </div>
+    <nav data-i18n-aria-label="pages">
+      <a id="overview" href="ja/" data-i18n="overview"></a>
+      <a id="theory" href="ja/theory.html" data-i18n="theory"></a>
+      <a id="lang" href="?lang=en" data-i18n="language"></a>
+      <button id="about" data-i18n-aria-label="about"><svg><use href="#info"/></svg><span data-i18n="guide"></span></button>
+    </nav>
+  </header>
+  <main>
+    <section class="player" data-i18n-aria-label="player">
+      <div id="stage">
+        <canvas id="guitar" data-i18n-aria-label="guitar" tabindex="0"></canvas>
+        <span id="targetNote" hidden></span>
+        <div class="song live">
+          <h2 id="pitch">E2</h2>
+          <div id="detail"></div>
+        </div>
+        <div class="song playback">
+          <h2>Demo Song</h2>
+          <div><b>180</b> BPM <i></i> 4/4</div>
+        </div>
+        <div class="segmented views" role="group" data-i18n-aria-label="camera">
+          <button data-view="full" aria-pressed="true" data-i18n="full"></button>
+          <button data-view="right" aria-pressed="false" data-i18n="right"></button>
+          <button data-view="left" aria-pressed="false" data-i18n="left"></button>
+          <button data-view="strings" aria-pressed="false" data-i18n="strings"></button>
+        </div>
+        <div id="notice" role="status" data-i18n="loading"></div>
+        <div class="readout live"><span id="technique" data-i18n="ready"></span><span id="mute"></span></div>
+        <div class="readout playback">
+          <span id="bar">01 <span>/ 10</span></span>
+          <span id="action" data-i18n="ready"></span><span id="direction"></span>
+        </div>
+        <div class="camera">
+          <span id="hint" data-i18n="drag"></span>
+          <button id="out" data-i18n-title="zoomOut" data-i18n-aria-label="zoomOut"><svg><use href="#minus"/></svg></button>
+          <button id="in" data-i18n-title="zoomIn" data-i18n-aria-label="zoomIn"><svg><use href="#plus"/></svg></button>
+          <button id="home" data-i18n-title="resetView" data-i18n-aria-label="resetView"><svg><use href="#reset"/></svg></button>
+        </div>
+      </div>
+      <div id="keyboard" class="live">
+        <div id="gestures">
+          <button id="strike">↓ Space</button><button id="up">↑ U</button><button id="alt">↕ J</button>
+          <button id="palm" aria-pressed="false" data-i18n="mute"></button>
+          <button id="chug"></button><button id="silence" data-i18n="stop"></button>
+          <label><span id="pickText" data-i18n="position"></span><input id="pick" type="range" min="15" max="300" value="100"></label>
+        </div>
+        <div id="chords">
+          <div class="group" id="modesInput" role="group" data-i18n-aria-label="input">
+            <span data-i18n="input"></span>
+            <button data-mode-input="single" data-i18n="single"></button>
+            <button data-mode-input="power2" data-i18n="power2"></button>
+            <button data-mode-input="power3" data-i18n="power3"></button>
+          </div>
+          <div class="group" id="barres" role="group" data-i18n-aria-label="barreLabel">
+            <span data-i18n="barre"></span>
+            <button data-mode-input="E" data-i18n="formE"></button><button data-mode-input="Em" data-i18n="formEm"></button>
+            <button data-mode-input="A" data-i18n="formA"></button><button data-mode-input="Am" data-i18n="formAm"></button>
+            <label><span data-i18n="base"></span><input id="base" type="number" min="0" max="20" step="1" value="1"></label>
+          </div>
+          <div class="group" id="openChords" role="group" data-i18n-aria-label="open"><span data-i18n="open"></span></div>
+        </div>
+        <div class="scroll"><div id="neck"></div></div>
+        <p id="help" data-i18n="help"></p>
+      </div>
+      <div class="transport playback">
+        <div class="buttons">
+          <button id="start" data-i18n-title="rewind" data-i18n-aria-label="rewind"><svg><use href="#back"/></svg></button>
+          <button id="toggle" data-i18n-title="play" data-i18n-aria-label="play" disabled><svg><use href="#play"/></svg></button>
+          <button id="loop" data-i18n-title="loop" data-i18n-aria-label="loop" aria-pressed="false"><svg><use href="#repeat"/></svg></button>
+        </div>
+        <div class="timeline">
+          <div class="wave">
+            <canvas id="waveform" aria-hidden="true"></canvas>
+            <div class="cursor"></div>
+            <input type="range" id="seek" data-i18n-aria-label="seek" min="0" max="13.33336" value="0" step=".001" disabled>
+          </div>
+          <div id="cues" role="group" data-i18n-aria-label="cues">
+            <button data-stroke="0" data-i18n="chug"></button>
+            <button data-stroke="14" data-i18n="chord"></button>
+            <button data-pull="0" data-i18n="pull"></button>
+            <button data-stroke="44" data-i18n="change"></button>
+            <button data-stroke="53" data-i18n="endCue"></button>
+          </div>
+        </div>
+        <div class="transport-end">
+          <div class="timer"><span id="clock">00.00</span><span id="duration"> / 13.33 s</span></div>
+          <div class="options">
+            <label><select id="speed" data-i18n-aria-label="speed">
+              <option value="1">1×</option><option value=".5">0.5×</option>
+              <option value=".25">0.25×</option><option value=".125">0.125×</option>
+            </select><svg><use href="#down"/></svg></label>
+            <label><select id="take" data-i18n-aria-label="take">
+              <option value="both">L + R</option><option value="L" data-i18n="leftOnly"></option><option value="R" data-i18n="rightOnly"></option>
+            </select><svg><use href="#down"/></svg></label>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="rack" data-i18n-aria-label="rack">
+      <div class="head">
+        <button id="amp" class="power" aria-pressed="true" data-i18n-aria-label="amp">
+          <span class="switch"><svg><use href="#power"/></svg></span>
+          <span>AMP HEAD<small></small></span>
+        </button>
+        <div class="knobs">
+          <label class="control"><span class="dial"><input type="range" id="gain" min="0" max="100" value="58" data-i18n-aria-label="gain"></span><span>GAIN <output for="gain">5.8</output></span></label>
+          <label class="control"><span class="dial"><input type="range" id="tone" min="0" max="100" value="54" data-i18n-aria-label="tone"></span><span>TONE <output for="tone">5.4</output></span></label>
+          <label class="control"><span class="dial"><input type="range" id="level" min="0" max="100" value="70" data-i18n-aria-label="level"></span><span>LEVEL <output for="level">7.0</output></span></label>
+        </div>
+      </div>
+      <div class="cab">
+        <button id="cab" class="power" aria-pressed="true" data-i18n-aria-label="cab">
+          <span class="switch"><svg><use href="#power"/></svg></span>
+          <span>CABINET<small></small></span>
+        </button>
+        <div class="grille" aria-hidden="true"><div></div><span class="badge">Sim 'Em All</span></div>
+      </div>
+    </section>
+  </main>
+  <footer><a href="https://github.com/ddxalter/sim-em-all">GitHub ↗</a><!-- 2026-12-15 JST · Codex (GPT-6) -->
+    <span><span data-i18n="handModel"></span> &nbsp; <a href="https://sketchfab.com/3d-models/hand-topology-study-de4f151a05494152b4c213ccafc4f646" target="_blank" rel="noopener noreferrer">Hand Topology Study — Johnson Martin</a></span>
+  </footer>
+  <dialog aria-labelledby="dialog-title">
+    <form method="dialog"><button data-i18n-aria-label="close"><svg><use href="#close"/></svg></button></form>
+    <h2 id="dialog-title" data-i18n="keyboard"></h2>
+    <p data-i18n="howPick"></p>
+    <p data-i18n="howChords"></p>
+    <p data-i18n="howAlt"></p>
+    <p data-i18n="howKeys"></p>
+    <h3>Showcase</h3>
+    <p data-i18n="howSong"></p>
+    <h3 data-i18n="compare"></h3>
+    <p data-i18n="howView"></p>
+    <p data-i18n="howMotion"></p>
+    <h3 data-i18n="sound"></h3>
+    <p data-i18n="howAmp"></p>
+    <h3 data-i18n="transport"></h3>
+    <p data-i18n="howPlay"></p>
+    <p class="credit"><span data-i18n="credit"></span> <a href="https://sketchfab.com/3d-models/hand-topology-study-de4f151a05494152b4c213ccafc4f646" target="_blank" rel="noopener noreferrer">Hand Topology Study</a> · <span data-i18n="authorTerms"></span> <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a> · <span data-i18n="listingTerms"></span> <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY</a></p>
+  </dialog>
+  <script src="showcase/rig.js"></script>
+  <script src="showcase/instrument.js"></script>
+  <script src="showcase/scene.js"></script>
+  <script src="showcase/fretting.js"></script>
+  <script src="showcase/performance.js"></script>
+  <script type="module" src="showcase/player.js"></script>
+</body>
+</html>
